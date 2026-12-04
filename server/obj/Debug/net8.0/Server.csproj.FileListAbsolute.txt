@@ -80,3 +80,4 @@ C:\Users\Administrator\Downloads\DataDiode\server\obj\Debug\net8.0\refint\Server
 C:\Users\Administrator\Downloads\DataDiode\server\obj\Debug\net8.0\Server.pdb
 C:\Users\Administrator\Downloads\DataDiode\server\obj\Debug\net8.0\Server.genruntimeconfig.cache
 C:\Users\Administrator\Downloads\DataDiode\server\obj\Debug\net8.0\ref\Server.dll
+C:\Users\Administrator\Downloads\DataDiode\server\obj\Debug\net8.0\Server.sourcelink.json

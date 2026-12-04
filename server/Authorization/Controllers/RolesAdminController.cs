@@ -75,9 +75,9 @@ public class RolesAdminController : ControllerBase
     public async Task<IActionResult> CreateRole([FromBody] RoleBody b)
     {
         var name = (b.Name ?? "").Trim();
-        if (name.Length < 2) throw new BusinessException("The role name is required.");
-        if (name.Length > 80) throw new BusinessException("The role name is too long (max 80 characters).");
-        if (await _db.Roles.AnyAsync(r => r.Name == name)) throw new BusinessException("A role with this name already exists.", 409);
+        if (name.Length < 2) throw new BusinessException("اسم الدور مطلوب.");
+        if (name.Length > 80) throw new BusinessException("اسم الدور طويل جدًا (80 حرفًا كحد أقصى).");
+        if (await _db.Roles.AnyAsync(r => r.Name == name)) throw new BusinessException("يوجد دور بهذا الاسم.", 409);
         var role = new Role { Name = name, NameAr = Clean(b.NameAr), Description = Clean(b.Description), IsSystem = false };
         _db.Roles.Add(role);
         await _db.SaveChangesAsync();
@@ -95,9 +95,9 @@ public class RolesAdminController : ControllerBase
         if (!role.IsSystem)
         {
             var name = (b.Name ?? "").Trim();
-            if (name.Length < 2) throw new BusinessException("The role name is required.");
-            if (name.Length > 80) throw new BusinessException("The role name is too long (max 80 characters).");
-            if (await _db.Roles.AnyAsync(r => r.Name == name && r.RoleId != id)) throw new BusinessException("A role with this name already exists.", 409);
+            if (name.Length < 2) throw new BusinessException("اسم الدور مطلوب.");
+            if (name.Length > 80) throw new BusinessException("اسم الدور طويل جدًا (80 حرفًا كحد أقصى).");
+            if (await _db.Roles.AnyAsync(r => r.Name == name && r.RoleId != id)) throw new BusinessException("يوجد دور بهذا الاسم.", 409);
             role.Name = name;
         }
         role.NameAr = Clean(b.NameAr);
@@ -122,9 +122,9 @@ public class RolesAdminController : ControllerBase
     {
         var role = await _db.Roles.FirstOrDefaultAsync(r => r.RoleId == id);
         if (role == null) return NotFound();
-        if (role.IsSystem) throw new BusinessException("A system role cannot be deleted.", 409);
+        if (role.IsSystem) throw new BusinessException("لا يمكن حذف دور أساسي.", 409);
         if (await _db.UserRoles.AnyAsync(x => x.RoleId == id))
-            throw new BusinessException("This role is assigned to users. Remove it from them first.", 409);
+            throw new BusinessException("هذا الدور معيّن لمستخدمين. أزله منهم أولًا.", 409);
         _db.Roles.Remove(role);
         await _db.SaveChangesAsync();
         await AuditAsync(AuditActions.RoleDeleted, id.ToString(), "Role " + role.Name + " deleted");
@@ -158,7 +158,7 @@ public class RolesAdminController : ControllerBase
         if (user == null) return NotFound();
         var wanted = new HashSet<int>(b.RoleIds ?? new List<int>());
         var valid = await _db.Roles.AsNoTracking().Where(r => wanted.Contains(r.RoleId)).Select(r => r.RoleId).ToListAsync();
-        if (valid.Count != wanted.Count) throw new BusinessException("Unknown role.");
+        if (valid.Count != wanted.Count) throw new BusinessException("دور غير موجود.");
 
         await using var tx = await _db.Database.BeginTransactionAsync();
         foreach (var ur in user.UserRoles.Where(x => !wanted.Contains(x.RoleId)).ToList()) _db.UserRoles.Remove(ur);
@@ -175,7 +175,7 @@ public class RolesAdminController : ControllerBase
         if (holders == 0)
         {
             await tx.RollbackAsync();
-            throw new BusinessException("This change cannot be made: at least one user must stay able to assign roles.", 409);
+            throw new BusinessException("لا يمكن إتمام هذا التغيير: يجب أن يبقى مستخدم واحد على الأقل قادرًا على تعيين الأدوار.", 409);
         }
         await tx.CommitAsync();
         await AuditAsync(AuditActions.RolesAssigned, userId.ToString(), "User " + user.Username + " now has roles [" + string.Join(",", wanted) + "]");

@@ -37,3 +37,9 @@ export const DASHBOARD_URL = '';
  * When the access token has expired this renews the session silently instead of sending the user to the dashboard. Leave '' to turn it off.
  */
 export const AUTH_API_URL = '';
+
+/**
+ * The dashboard's sign-out endpoint, relative to AUTH_API_URL. When a user signs out of DataDiode in dashboard mode the app calls
+ * POST {AUTH_API_URL}{AUTH_LOGOUT_PATH} with the cookie, so the dashboard session is ended too. Change it if your dashboard names it differently.
+ */
+export const AUTH_LOGOUT_PATH = '/Auth/logout';

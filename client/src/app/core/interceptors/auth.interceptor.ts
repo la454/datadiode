@@ -18,11 +18,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         // cookie session whose access token expired: renew it through the dashboard and repeat the call once
         if (auth.cookieSession() && AUTH_API_URL) {
           return from(auth.refreshDashboard()).pipe(switchMap(ok => {
-            if (!ok) { auth.logout(); return throwError(() => err); }
-            return next(authed).pipe(catchError(e2 => { if (e2.status === 401) auth.logout(); return throwError(() => e2); }));
+            if (!ok) { void auth.logout(true, false); return throwError(() => err); }
+            return next(authed).pipe(catchError(e2 => { if (e2.status === 401) void auth.logout(true, false); return throwError(() => e2); }));
           }));
         }
-        auth.logout();
+        void auth.logout(true, false);     // the server already said 401: there is no session left to end
       }
       return throwError(() => err);
     })

@@ -177,9 +177,9 @@ GO
 
 /* ---------------------------------------------------------------- the system roles */
 IF NOT EXISTS (SELECT 1 FROM dbo.Roles WHERE Name = 'Admin')
-    INSERT INTO dbo.Roles (Name, NameAr, Description, IsSystem) VALUES ('Admin', N'مشرف', N'Full access: users, groups, roles, audit log and files.', 1);
+    INSERT INTO dbo.Roles (Name, NameAr, Description, IsSystem) VALUES ('Admin', N'مشرف', N'صلاحيات كاملة: المستخدمون والمجموعات والأدوار وسجل التدقيق والملفات.', 1);
 IF NOT EXISTS (SELECT 1 FROM dbo.Roles WHERE Name = 'User')
-    INSERT INTO dbo.Roles (Name, NameAr, Description, IsSystem) VALUES ('User', N'مستخدم', N'Sees, downloads and deletes the files of the assigned folder.', 1);
+    INSERT INTO dbo.Roles (Name, NameAr, Description, IsSystem) VALUES ('User', N'مستخدم', N'يعرض ويُنزّل ويحذف ملفات المجلد المخصّص له.', 1);
 UPDATE dbo.Roles SET IsSystem = 1, NameAr = ISNULL(NameAr, N'مشرف')  WHERE Name = 'Admin' AND (IsSystem = 0 OR NameAr IS NULL);
 UPDATE dbo.Roles SET IsSystem = 1, NameAr = ISNULL(NameAr, N'مستخدم') WHERE Name = 'User'  AND (IsSystem = 0 OR NameAr IS NULL);
 GO
@@ -190,12 +190,19 @@ INSERT INTO @p VALUES
  ('files.view',       N'عرض الملفات',                    'View my files',                     'Files'),
  ('files.download',   N'تنزيل الملفات',                  'Download files',                    'Files'),
  ('files.delete',     N'حذف الملفات',                    'Delete files',                      'Files'),
+ ('reports.view',     N'عرض التقارير',                   'View reports',                      'Reports'),
+ ('reports.print',    N'طباعة وتصدير التقارير',          'Print and export reports',          'Reports'),
  ('users.manage',     N'إدارة المستخدمين والمجموعات',    'Manage users and groups',           'People'),
  ('roles.manage',     N'إدارة الأدوار وصلاحياتها',       'Manage roles and their permissions','Security'),
  ('userroles.manage', N'تعيين الأدوار للمستخدمين',       'Assign roles to users',             'Security'),
  ('audit.view',       N'عرض سجل التدقيق',                'View the audit log',                'Security');
+DECLARE @new TABLE (PermissionId INT);
 INSERT INTO dbo.Permissions (Code, NameAr, NameEn, GroupName)
+OUTPUT inserted.PermissionId INTO @new
 SELECT s.Code, s.NameAr, s.NameEn, s.GroupName FROM @p s WHERE NOT EXISTS (SELECT 1 FROM dbo.Permissions x WHERE x.Code = s.Code);
+/* a permission that this script adds goes to the Admin role once (so an upgrade never leaves Admin short); after that the Roles screen decides */
+INSERT INTO dbo.RolePermissions (RoleId, PermissionId)
+SELECT r.RoleId, n.PermissionId FROM dbo.Roles r CROSS JOIN @new n WHERE r.Name = 'Admin';
 GO
 
 /* Admin: every permission; User: the file permissions (only added the first time a role has none, so edits made in the Roles screen are never undone) */

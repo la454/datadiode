@@ -57,8 +57,8 @@ public class ForbiddenResponseMiddleware
         {
             ctx.Response.ContentType = "application/json";
             var message = status == StatusCodes.Status401Unauthorized
-                ? "You must sign in first."
-                : "You do not have permission to access this resource.";
+                ? "يجب تسجيل الدخول أولًا."
+                : "ليست لديك صلاحية للوصول إلى هذا المورد.";
             await ctx.Response.WriteAsync(JsonSerializer.Serialize(new { message }, Camel));
         }
     }

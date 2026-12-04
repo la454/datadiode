@@ -27,16 +27,16 @@ public class AdminUsersController(AppDb db, FileStore store, IPasswordHasher<App
         var t = input.Trim().Trim('"').Trim(); // tolerate a pasted path wrapped in quotes; inner spaces are kept
         if (!Path.IsPathFullyQualified(t))
         {
-            error = "Folder must be an absolute path (e.g. D:\\Incoming\\alice or \\\\server\\share\\My Folder).";
+            error = "يجب أن يكون المجلد مسارًا كاملًا (مثل D:\\Incoming\\alice أو \\\\server\\share\\My Folder).";
             return null;
         }
         string full;
         try { full = Path.GetFullPath(t); }
-        catch { error = "Invalid folder path."; return null; }
+        catch { error = "مسار المجلد غير صالح."; return null; }
         // The folder is created/shared by the domain administrator: we only check that it exists.
         if (!Directory.Exists(full))
         {
-            error = $"Folder '{full}' does not exist or the server account ({Environment.UserDomainName}\\{Environment.UserName}) cannot access it.";
+            error = $"المجلد '{full}' غير موجود أو أن حساب الخادم ({Environment.UserDomainName}\\{Environment.UserName}) لا يستطيع الوصول إليه.";
             return null;
         }
         return full;
@@ -93,20 +93,20 @@ public class AdminUsersController(AppDb db, FileStore store, IPasswordHasher<App
     {
         var username = (r.Username ?? "").Trim();
         if (username.Length == 0 || r.Password is not { Length: >= 6 })
-            return BadRequest(new { message = "Username required and password must be at least 6 characters." });
+            return BadRequest(new { message = "اسم المستخدم مطلوب وكلمة المرور 6 أحرف على الأقل." });
         if (await db.Users.AnyAsync(u => u.Username == username))
-            return Conflict(new { message = "Username already exists." });
+            return Conflict(new { message = "اسم المستخدم موجود مسبقًا." });
         var email = CleanEmail(r.Email);
-        if (email != null && !LooksLikeEmail(email)) return BadRequest(new { message = "The e-mail address is not valid." });
+        if (email != null && !LooksLikeEmail(email)) return BadRequest(new { message = "عنوان البريد الإلكتروني غير صالح." });
         if (email != null && await db.Users.AnyAsync(u => u.Email == email))
-            return Conflict(new { message = "A user with this e-mail already exists." });
+            return Conflict(new { message = "يوجد مستخدم بهذا البريد الإلكتروني." });
         var folder = ResolveFolder(r.FolderPath, out var ferr);
         if (folder is null) return BadRequest(new { message = ferr });
         if (r.GroupId is { } gid && !await db.Groups.AnyAsync(g => g.Id == gid))
-            return BadRequest(new { message = "Group not found." });
+            return BadRequest(new { message = "المجموعة غير موجودة." });
         var roleName = r.IsAdmin ? AuthRoles.Admin : AuthRoles.User;
         var role = await db.Roles.FirstOrDefaultAsync(x => x.Name == roleName);
-        if (role is null) return Problem("The system role '" + roleName + "' is missing (run database/Add_External_Auth.sql).");
+        if (role is null) return Problem("دور النظام '" + roleName + "' مفقود (شغّل database/Add_External_Auth.sql).");
 
         var u = new AppUser
         {
@@ -136,21 +136,21 @@ public class AdminUsersController(AppDb db, FileStore store, IPasswordHasher<App
     public async Task<IActionResult> SaveSettings(int id, [FromBody] UpdateSettingsRequest r)
     {
         if (await db.Users.FindAsync(id) is not { } u) return NotFound();
-        if (r.QuotaMb < 0) return BadRequest(new { message = "Quota must be >= 0." });
+        if (r.QuotaMb < 0) return BadRequest(new { message = "يجب ألا تقل الحصة عن 0." });
         var folder = ResolveFolder(r.FolderPath, out var ferr);
         if (folder is null) return BadRequest(new { message = ferr });
         if (r.GroupId is { } gid && !await db.Groups.AnyAsync(g => g.Id == gid))
-            return BadRequest(new { message = "Group not found." });
-        if (r.IsActive == false && u.Id == Uid) return BadRequest(new { message = "You cannot disable yourself." });
+            return BadRequest(new { message = "المجموعة غير موجودة." });
+        if (r.IsActive == false && u.Id == Uid) return BadRequest(new { message = "لا يمكنك تعطيل حسابك." });
         if (r.IsActive == false && u.IsActive && await OtherRoleManagersAsync(u.Id) == 0 && (await permissions.CodesOfAsync(u.Id)).Contains(Permissions.UserRolesManage))
-            return BadRequest(new { message = "At least one active user must stay able to assign roles." });
+            return BadRequest(new { message = "يجب أن يبقى مستخدم نشط واحد على الأقل قادرًا على تعيين الأدوار." });
 
         if (r.Email != null)
         {
             var email = CleanEmail(r.Email);
-            if (email != null && !LooksLikeEmail(email)) return BadRequest(new { message = "The e-mail address is not valid." });
+            if (email != null && !LooksLikeEmail(email)) return BadRequest(new { message = "عنوان البريد الإلكتروني غير صالح." });
             if (email != null && await db.Users.AnyAsync(x => x.Email == email && x.Id != id))
-                return Conflict(new { message = "A user with this e-mail already exists." });
+                return Conflict(new { message = "يوجد مستخدم بهذا البريد الإلكتروني." });
             u.Email = email;
         }
         if (r.FullName != null) u.FullName = Clean(r.FullName);
@@ -165,24 +165,13 @@ public class AdminUsersController(AppDb db, FileStore store, IPasswordHasher<App
         return Ok(await UserDtoAsync(u));
     }
 
-    [HttpPut("users/{id:int}/password")]
-    public async Task<IActionResult> ResetPassword(int id, [FromBody] ResetPasswordRequest r)
-    {
-        if (await db.Users.FindAsync(id) is not { } u) return NotFound();
-        if (r.Password is not { Length: >= 6 }) return BadRequest(new { message = "Password must be at least 6 characters." });
-        u.PasswordHash = hasher.HashPassword(u, r.Password);
-        await db.SaveChangesAsync();
-        await AuditAsync(audit, identity, AuditActions.PasswordReset, "User", id.ToString(), "Password of " + u.Username + " reset.");
-        return NoContent();
-    }
-
     [HttpDelete("users/{id:int}")]
     public async Task<IActionResult> DeleteUser(int id)
     {
         if (await db.Users.FindAsync(id) is not { } u) return NotFound();
-        if (u.Id == Uid) return BadRequest(new { message = "You cannot delete yourself." });
+        if (u.Id == Uid) return BadRequest(new { message = "لا يمكنك حذف حسابك." });
         if (await OtherRoleManagersAsync(u.Id) == 0 && (await permissions.CodesOfAsync(u.Id)).Contains(Permissions.UserRolesManage))
-            return BadRequest(new { message = "At least one active user must stay able to assign roles." });
+            return BadRequest(new { message = "يجب أن يبقى مستخدم نشط واحد على الأقل قادرًا على تعيين الأدوار." });
         // Only auto-managed folders are removed; admin-assigned folders are left untouched.
         if (string.IsNullOrWhiteSpace(u.FolderPath))
         {
@@ -204,8 +193,8 @@ public class AdminUsersController(AppDb db, FileStore store, IPasswordHasher<App
     public async Task<IActionResult> CreateGroup([FromBody] GroupRequest r)
     {
         var name = (r.Name ?? "").Trim();
-        if (name.Length is 0 or > 100) return BadRequest(new { message = "Group name is required (max 100 characters)." });
-        if (await db.Groups.AnyAsync(g => g.Name == name)) return Conflict(new { message = "Group already exists." });
+        if (name.Length is 0 or > 100) return BadRequest(new { message = "اسم المجموعة مطلوب (100 حرف كحد أقصى)." });
+        if (await db.Groups.AnyAsync(g => g.Name == name)) return Conflict(new { message = "المجموعة موجودة مسبقًا." });
         var g = new Group { Name = name };
         db.Groups.Add(g);
         await db.SaveChangesAsync();
@@ -218,8 +207,8 @@ public class AdminUsersController(AppDb db, FileStore store, IPasswordHasher<App
     {
         if (await db.Groups.FindAsync(id) is not { } g) return NotFound();
         var name = (r.Name ?? "").Trim();
-        if (name.Length is 0 or > 100) return BadRequest(new { message = "Group name is required (max 100 characters)." });
-        if (await db.Groups.AnyAsync(x => x.Name == name && x.Id != id)) return Conflict(new { message = "Group already exists." });
+        if (name.Length is 0 or > 100) return BadRequest(new { message = "اسم المجموعة مطلوب (100 حرف كحد أقصى)." });
+        if (await db.Groups.AnyAsync(x => x.Name == name && x.Id != id)) return Conflict(new { message = "المجموعة موجودة مسبقًا." });
         var old = g.Name;
         g.Name = name;
         await db.SaveChangesAsync();

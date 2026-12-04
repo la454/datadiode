@@ -47,13 +47,23 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "bootstrap.min.css",
+                "input": "node_modules/bootstrap/dist/css",
+                "output": "css"
+              },
+              {
+                "glob": "bootstrap.rtl.min.css",
+                "input": "node_modules/bootstrap/dist/css",
+                "output": "css"
               }
             ],
             "styles": [
-              "node_modules/bootstrap/dist/css/bootstrap.min.css",
               "node_modules/bootstrap-icons/font/bootstrap-icons.css",
               "src/styles.css",
-              "src/shell.css"
+              "src/shell.css",
+              "src/shell-extra.css"
             ]
           },
           "configurations": {

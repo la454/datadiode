@@ -1,13 +1,41 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <title>معبر آمن | Secure Data Transfer</title>
+  <title>ناقل الملفات الآمن | Data Diode</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/png" href="logo.png">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <!-- the tab icon is the logo (?v= makes Chrome drop the old cached icon) -->
+  <link rel="icon" type="image/png" sizes="128x128" href="favicon.png?v=3">
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=3">
+  <link rel="apple-touch-icon" href="favicon.png?v=3">
   <meta name="theme-color" content="#0b0d11">
+  <!-- link preview (chat apps, social): the same logo as the top-left corner of the app. Most apps need a FULL address here,
+       so change /logo.png to e.g. https://your-domain/logo.png once the site has its public address. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ناقل الملفات الآمن | Data Diode">
+  <meta property="og:image" content="/logo.png?v=2">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:image" content="/logo.png?v=2">
+  <script>
+    // Runs before the first paint: applies the saved language, theme and font, and adds Bootstrap in its right-to-left or left-to-right build
+    // (the language picks one, see core/services/i18n.service.ts). It is added here, before the app's own stylesheets, so the app can override it.
+    (function () {
+      var d = document.documentElement, lang = 'ar', theme = 'light', font = 'simplified';
+      try {
+        lang = localStorage.getItem('dd_lang') === 'en' ? 'en' : 'ar';
+        theme = localStorage.getItem('dd_theme') === 'dark' ? 'dark' : 'light';
+        font = localStorage.getItem('dd_font') === 'kufi' ? 'kufi' : 'simplified';
+      } catch (e) { /* storage blocked: the defaults stay */ }
+      d.lang = lang; d.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      d.setAttribute('data-bs-theme', theme); d.setAttribute('data-font', font);
+      var k = document.createElement('link');
+      k.id = 'bs-css'; k.rel = 'stylesheet'; k.href = 'css/bootstrap.' + (lang === 'ar' ? 'rtl.' : '') + 'min.css';
+      document.head.appendChild(k);
+    })();
+  </script>
 </head>
 <body>
   <app-root></app-root>

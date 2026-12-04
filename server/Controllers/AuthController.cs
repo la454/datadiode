@@ -20,7 +20,7 @@ public class AuthController(AppDb db, FileStore store, IPasswordHasher<AppUser> 
     {
         // dashboard sign-in is on: the dashboard is the only way in, DataDiode's own password login is closed
         if (config.GetValue<bool>(AppSettings.AuthEnabled))
-            throw new BusinessException("Sign-in is done through the dashboard.", 403);
+            throw new BusinessException("تسجيل الدخول يتم من خلال لوحة التحكم.", 403);
 
         var name = (r.Username ?? "").Trim();
         var email = name.ToLowerInvariant();
@@ -29,13 +29,28 @@ public class AuthController(AppDb db, FileStore store, IPasswordHasher<AppUser> 
         {
             await audit.LogAsync(AuditActions.LoginFailed, u?.Id ?? -1, name, "User", u?.Id.ToString(), "Wrong username or password, or a disabled user.",
                                  false, "Invalid credentials", ClientIp, Request.Headers.UserAgent.ToString());
-            throw new BusinessException("Invalid username or password.", 401);
+            throw new BusinessException("اسم المستخدم أو كلمة المرور غير صحيحة.", 401);
         }
 
         var role = await permissions.BehavesAsAsync(u.Id);
         await audit.LogAsync(AuditActions.Login, u.Id, u.DisplayName, "User", u.Id.ToString(), "Signed in with username and password.",
                              true, null, ClientIp, Request.Headers.UserAgent.ToString());
         return Ok(new { token = tokens.Create(u, role), user = await SelfDtoAsync(u) });
+    }
+
+    /// <summary>
+    /// The page calls this when the user signs out, so the sign-out is audited. DataDiode's own tokens are stateless, so the page
+    /// forgets the token; in dashboard mode the page also calls the dashboard's logout (client: AUTH_API_URL) to end that session.
+    /// </summary>
+    [Authorize]
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout()
+    {
+        var id = Uid;
+        var name = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value;
+        await audit.LogAsync(AuditActions.Logout, id, name, "User", id > 0 ? id.ToString() : null, "Signed out.",
+                             true, null, ClientIp, Request.Headers.UserAgent.ToString());
+        return NoContent();
     }
 
     [Authorize]

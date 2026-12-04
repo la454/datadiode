@@ -94,3 +94,27 @@ export interface AuditRow {
   errorMessage: string | null;
   createdAt: string;
 }
+
+export interface ReportUserRow {
+  id: number; username: string; fullName: string; email: string | null; isActive: boolean; fromDashboard: boolean;
+  group: string; roles: string[]; files: number; usedBytes: number; quotaBytes: number;
+}
+export interface ReportSummary {
+  generatedAt: string;
+  days: number;
+  totals: {
+    users: number; activeUsers: number; admins: number; dashboardUsers: number; groups: number;
+    files: number; usedBytes: number; quotaBytes: number; logins: number; failedLogins: number; downloads: number; deletes: number;
+  };
+  users: ReportUserRow[];
+  groups: { id: number; name: string; members: number; files: number; usedBytes: number }[];
+  activity: { day: string; logins: number; failedLogins: number; downloads: number; deletes: number }[];
+}
+
+export interface UserRecordReport {
+  generatedAt: string; generatedBy: string;
+  user: { id: number; username: string; fullName: string; email: string | null; isActive: boolean; fromDashboard: boolean; group: string; roles: string[]; createdAt: string; files: number; usedBytes: number; quotaBytes: number };
+  summary: { total: number; logins: number; failedLogins: number; downloads: number; deletes: number; refused: number; firstAt: string | null; lastAt: string | null };
+  truncated: boolean;
+  records: { id: number; action: string; details: string | null; ipAddress: string | null; success: boolean; errorMessage: string | null; createdAt: string }[];
+}

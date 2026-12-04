@@ -44,6 +44,10 @@ public static class Permissions
     public const string FilesDownload = "files.download";
     public const string FilesDelete = "files.delete";
 
+    // Reports
+    public const string ReportsView = "reports.view";
+    public const string ReportsPrint = "reports.print";
+
     // People
     public const string UsersManage = "users.manage";
 
@@ -84,13 +88,13 @@ public static class AuditActions
     // Sign-in
     public const string Login = "Login";
     public const string LoginFailed = "LoginFailed";
+    public const string Logout = "Logout";
     public const string DashboardUserProvisioned = "DashboardUserProvisioned";
 
     // Users and groups
     public const string UserCreated = "UserCreated";
     public const string UserUpdated = "UserUpdated";
     public const string UserDeleted = "UserDeleted";
-    public const string PasswordReset = "PasswordReset";
     public const string GroupCreated = "GroupCreated";
     public const string GroupRenamed = "GroupRenamed";
     public const string GroupDeleted = "GroupDeleted";
@@ -104,4 +108,7 @@ public static class AuditActions
     // Files
     public const string FileDownloaded = "FileDownloaded";
     public const string FileDeleted = "FileDeleted";
+
+    // Reports
+    public const string ReportExported = "ReportExported";
 }

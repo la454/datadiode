@@ -1,0 +1,231 @@
+/* ======================================================================================================================
+   Preferences block (dark mode, language, font), English (left-to-right) turn-arounds, dark mode, report charts and print styles.
+   ====================================================================================================================== */
+
+/* ---- preferences block in the pane: same place as in Learny, above the profile card ---- */
+.dd-prefs { margin-top: auto; display: flex; flex-direction: column; gap: 2px; padding-top: .6rem; border-top: 1px solid var(--dd-line); }
+.dd-pref { display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 2.75rem; padding: 0 .65rem; border: 0; border-radius: 14px; background: transparent; color: #b6c0d2;
+  font: inherit; font-size: .88rem; font-weight: 500; text-align: start; transition: transform .2s ease, background-color .15s, color .15s; }
+button.dd-pref { cursor: pointer; }
+button.dd-pref:hover { background: rgba(255, 255, 255, .08); color: #fff; transform: translateX(-4px); }
+button.dd-pref:hover .dd-ico { transform: scale(1.25) rotate(-8deg); background: rgba(61, 139, 255, .22); }
+.dd-chip { margin-inline-start: auto; padding: .15rem .6rem; border-radius: 99px; font-size: .75rem; font-weight: 600; color: var(--dd-accent-2); background: var(--dd-accent-soft); border: 1px solid rgba(61, 139, 255, .3); }
+.dd-select { margin-inline-start: auto; min-width: 0; max-width: 8.5rem; padding: .2rem .45rem; border-radius: .55rem; font: inherit; font-size: .8rem; color: #eef3ff; cursor: pointer;
+  background: rgba(255, 255, 255, .08); border: 1px solid var(--dd-line-2); color-scheme: dark; direction: ltr; }
+.dd-select:focus-visible { outline: 2px solid var(--dd-accent); outline-offset: 1px; }
+.mini .dd-pref .dd-lbl, .mini .dd-chip, .mini .dd-select { display: none; }
+.mini .dd-pref { justify-content: center; padding-inline: 0; }
+.mini .dd-pref-font { display: none; }
+@media (max-width: 960px) {
+  .mini .dd-pref .dd-lbl, .mini .dd-chip { display: revert; }
+  .mini .dd-pref-font { display: flex; } .mini .dd-pref .dd-select { display: revert; }
+  .mini .dd-pref { justify-content: flex-start; padding-inline: .65rem; }
+}
+
+/* ---- left-to-right (English): the frame stays physical, only the motion and the gradients turn around ---- */
+:root[dir='ltr'] .dd-pane nav a:hover, :root[dir='ltr'] button.dd-pref:hover { transform: translateX(6px); }
+:root[dir='ltr'] .dd-group:hover, :root[dir='ltr'] .dd-fold:hover { transform: translateX(4px); }
+:root[dir='ltr'] .dd-pane nav a.active { background: linear-gradient(to right, rgba(61, 139, 255, .36), rgba(61, 139, 255, .08) 65%, rgba(61, 139, 255, 0)); }
+:root[dir='ltr'] .dd-hero { background: radial-gradient(120% 160% at 0% 0%, #1d54c4 0%, #0f2c68 42%, #070b14 100%); }
+:root[dir='ltr'] .dd-hero::before { mask-image: linear-gradient(110deg, #000, transparent 60%); -webkit-mask-image: linear-gradient(110deg, #000, transparent 60%); }
+:root[dir='ltr'] .dd-modal-foot { justify-content: flex-end; }
+:root[dir='ltr'] .dd-login-bg { background: radial-gradient(70% 60% at 15% 10%, rgba(29, 84, 196, .45), transparent 70%), radial-gradient(60% 50% at 90% 90%, rgba(34, 211, 238, .18), transparent 70%), #04060a; }
+
+/* ======================================================================================================================
+   Dark mode (Bootstrap 5.3 data-bs-theme="dark" does the standard parts; this does the app's own pieces)
+   ====================================================================================================================== */
+:root[data-bs-theme='dark'] { --dd-page: #0d1015; --bs-body-bg: #12161c; --bs-body-color: #e3e9f3; --bs-border-color: #2a313c; --bs-secondary-color: rgba(214, 224, 240, .66); }
+[data-bs-theme='dark'] .card { --bs-card-bg: #181d25; --bs-card-border-color: #262d38; box-shadow: 0 2px 14px rgba(0, 0, 0, .35); }
+[data-bs-theme='dark'] .card-header { border-bottom-color: #262d38; }
+[data-bs-theme='dark'] .table { --bs-table-bg: transparent; --bs-table-color: #e3e9f3; --bs-table-border-color: #262d38; --bs-table-hover-bg: rgba(61, 139, 255, .08); --bs-table-hover-color: #fff; }
+[data-bs-theme='dark'] .table-light { --bs-table-bg: #1c222b; --bs-table-color: #e3e9f3; --bs-table-border-color: #2a313c; }
+[data-bs-theme='dark'] .table-warning { --bs-table-bg: rgba(245, 158, 11, .14); --bs-table-color: #f3dfb0; --bs-table-border-color: #2a313c; }
+[data-bs-theme='dark'] .text-bg-light { background-color: #252c37 !important; color: #dbe4f3 !important; }
+[data-bs-theme='dark'] .form-control, [data-bs-theme='dark'] .form-select, [data-bs-theme='dark'] .input-group-text { background-color: #1c222b; border-color: #2d3541; color: #e9eef7; }
+[data-bs-theme='dark'] .form-control::placeholder { color: #7f8b9f; }
+[data-bs-theme='dark'] .form-floating > label { color: #8d99ae; }
+[data-bs-theme='dark'] .bg-body { background-color: #1c222b !important; }
+[data-bs-theme='dark'] .btn-outline-secondary { --bs-btn-color: #c3cfe2; --bs-btn-border-color: #3a4352; }
+[data-bs-theme='dark'] .progress { background-color: #262d38; }
+[data-bs-theme='dark'] .ft-blue { background: rgba(61, 139, 255, .18); color: #7db4ff; }
+[data-bs-theme='dark'] .ft-red { background: rgba(255, 107, 107, .18); color: #ff8e8e; }
+[data-bs-theme='dark'] .ft-green { background: rgba(52, 211, 153, .16); color: #5be0ae; }
+[data-bs-theme='dark'] .ft-orange { background: rgba(251, 146, 60, .18); color: #ffb072; }
+[data-bs-theme='dark'] .ft-purple { background: rgba(167, 139, 250, .18); color: #c1aaff; }
+[data-bs-theme='dark'] .ft-amber { background: rgba(245, 158, 11, .18); color: #f7c35f; }
+[data-bs-theme='dark'] .ft-pink { background: rgba(244, 114, 182, .18); color: #f79ac8; }
+[data-bs-theme='dark'] .ft-teal { background: rgba(45, 212, 191, .16); color: #5ee6d4; }
+[data-bs-theme='dark'] .ft-gray { background: rgba(148, 163, 184, .16); color: #aab6c8; }
+[data-bs-theme='dark'] .icon-btn.c-blue { background: rgba(61, 139, 255, .18); color: #7db4ff; }
+[data-bs-theme='dark'] .icon-btn.c-red { background: rgba(255, 107, 107, .18); color: #ff8e8e; }
+[data-bs-theme='dark'] .icon-btn.c-green { background: rgba(52, 211, 153, .16); color: #5be0ae; }
+[data-bs-theme='dark'] .group-list .list-group-item { background: transparent; color: #dbe4f3; border-color: #262d38; }
+[data-bs-theme='dark'] .group-list .list-group-item.active { background: rgba(61, 139, 255, .16); color: #9cc6ff; border-color: #262d38; }
+[data-bs-theme='dark'] .dd-modal { background: #181d25; box-shadow: 0 24px 70px rgba(0, 0, 0, .7); }
+[data-bs-theme='dark'] .dd-modal-head, [data-bs-theme='dark'] .dd-modal-foot { border-color: #262d38; }
+[data-bs-theme='dark'] .dd-pgroup { border-color: #2a313c; }
+[data-bs-theme='dark'] .dd-pgroup-head { background: #1f2630; color: #e9eef7; }
+[data-bs-theme='dark'] .dd-pgroup-head:hover { background: #26303d; }
+[data-bs-theme='dark'] .dd-prow { border-top-color: #232a34; }
+[data-bs-theme='dark'] .dd-prow:hover { background: #1d2430; }
+[data-bs-theme='dark'] .auth-form { background: #12161c; }
+[data-bs-theme='dark'] .auth-form h4 { color: #fff; }
+[data-bs-theme='dark'] .dd-role-card:hover { box-shadow: 0 8px 22px rgba(0, 0, 0, .5); }
+[data-bs-theme='dark'] .dd-hero { box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+[data-bs-theme='dark'] .btn-close { filter: invert(1) grayscale(1) brightness(1.6); }
+
+/* ---- charts of the reports page ---- */
+.dd-key { display: inline-block; width: .7rem; height: .7rem; border-radius: 3px; margin-inline-end: .35rem; vertical-align: -1px; }
+.dd-chart { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 4px; align-items: end; height: 12rem; }
+.dd-day { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; min-width: 0; }
+.dd-bars { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 1px; }
+.dd-bars span { flex: 1; max-width: 6px; min-height: 0; border-radius: 3px 3px 0 0; transition: height .4s ease; }
+.dd-bars .b1 { background: #3d8bff; } .dd-bars .b2 { background: #34d399; } .dd-bars .b3 { background: #f59e0b; } .dd-bars .b4 { background: #ff6b6b; }
+.dd-day small { font-size: .62rem; color: var(--bs-secondary-color); line-height: 1; }
+@media (max-width: 720px) { .dd-chart { gap: 2px; } .dd-day small { display: none; } }
+
+/* ---- print: only the report itself ---- */
+@media print {
+  .dd-topbar, .dd-pane, .no-print, .dd-scrim { display: none !important; }
+  .dd-layout { display: block !important; }
+  .dd-main { padding: 0 !important; }
+  body { background: #fff !important; }
+  .dd-hero { color: #000 !important; background: none !important; box-shadow: none !important; border-bottom: 2px solid #000; border-radius: 0; padding-inline: 0; }
+  .dd-hero::before, .dd-hero-ico { display: none; }
+  .dd-hero-t p { color: #333 !important; }
+  .card { box-shadow: none !important; border: 1px solid #bbb !important; break-inside: avoid; }
+  .table-responsive { overflow: visible !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ======================================================================================================================
+   Cards with a thin glowing border (like Learny): a soft blue glow at rest, stronger when the pointer is over them
+   ====================================================================================================================== */
+.card { border: 1px solid rgba(61, 139, 255, .32); box-shadow: 0 0 0 1px rgba(61, 139, 255, .05), 0 0 16px rgba(61, 139, 255, .14), 0 4px 14px rgba(20, 30, 60, .06);
+  transition: box-shadow .25s ease, border-color .25s ease, transform .2s ease; }
+.card:hover { border-color: rgba(61, 139, 255, .65); box-shadow: 0 0 0 1px rgba(61, 139, 255, .14), 0 0 26px rgba(61, 139, 255, .3), 0 6px 18px rgba(20, 30, 60, .1); }
+.card.stat:hover, .dd-role-card:hover, .user-card:hover { transform: translateY(-2px); }
+.card .card-header { border-bottom-color: rgba(61, 139, 255, .18); }
+.dd-hero { border: 1px solid rgba(125, 180, 255, .4); box-shadow: 0 0 0 1px rgba(61, 139, 255, .1), 0 0 24px rgba(61, 139, 255, .3), 0 10px 30px rgba(10, 30, 90, .25); }
+.dd-modal { border: 1px solid rgba(61, 139, 255, .5); box-shadow: 0 0 34px rgba(61, 139, 255, .3), 0 24px 70px rgba(0, 0, 0, .4); }
+.dd-pgroup { border-color: rgba(61, 139, 255, .28); box-shadow: 0 0 10px rgba(61, 139, 255, .08); }
+.dd-status, .dd-me { box-shadow: 0 0 14px rgba(61, 139, 255, .12); }
+.dd-status { box-shadow: 0 0 14px rgba(52, 211, 153, .16); }
+.dd-noaccess.card, .auth-shell.card { border-color: rgba(125, 180, 255, .45); box-shadow: 0 0 40px rgba(61, 139, 255, .35), 0 24px 60px rgba(0, 0, 0, .4); }
+[data-bs-theme='dark'] .card { --bs-card-border-color: rgba(125, 180, 255, .3); border-color: rgba(125, 180, 255, .3); box-shadow: 0 0 0 1px rgba(125, 180, 255, .06), 0 0 18px rgba(61, 139, 255, .2), 0 4px 14px rgba(0, 0, 0, .4); }
+[data-bs-theme='dark'] .card:hover { border-color: rgba(125, 180, 255, .7); box-shadow: 0 0 0 1px rgba(125, 180, 255, .16), 0 0 30px rgba(61, 139, 255, .4), 0 6px 18px rgba(0, 0, 0, .5); }
+[data-bs-theme='dark'] .dd-modal { background: #181d25; border-color: rgba(125, 180, 255, .5); }
+@media (prefers-reduced-motion: reduce) { .card, .card:hover { transition: none; transform: none !important; } }
+@media print { .card, .dd-hero { box-shadow: none !important; } }
+
+/* ======================================================================================================================
+   User record report (opened from the audit log / the users page): on screen it is a modal, on paper it is the whole page
+   ====================================================================================================================== */
+.dd-report { padding: 1.5rem 1.75rem; }
+.dd-rep-head { display: flex; align-items: center; gap: 1rem; padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 2px solid rgba(61, 139, 255, .45); }
+.dd-rep-head img { object-fit: contain; filter: drop-shadow(0 0 8px rgba(61, 139, 255, .4)); }
+.dd-rep-brand { font-weight: 700; color: var(--bs-secondary-color); font-size: .9rem; }
+.dd-rep-brand small { margin-inline-start: .5rem; letter-spacing: .12em; color: #3d8bff; font-weight: 700; }
+.dd-rep-meta { text-align: end; flex: none; line-height: 1.5; }
+.dd-rep-sec { margin-bottom: 1.25rem; break-inside: avoid-page; }
+.dd-rep-sec h2 { font-size: 1.02rem; font-weight: 700; margin: 0 0 .6rem; padding-inline-start: .6rem; border-inline-start: 4px solid #3d8bff; }
+.dd-rep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .5rem .75rem; }
+.dd-rep-grid > div { display: flex; flex-direction: column; padding: .45rem .7rem; border: 1px solid var(--bs-border-color); border-radius: .5rem; }
+.dd-rep-grid span { font-size: .75rem; color: var(--bs-secondary-color); }
+.dd-rep-grid b { font-weight: 600; overflow-wrap: anywhere; }
+.dd-rep-chip { display: inline-block; margin-inline-end: .3rem; padding: 0 .5rem; border-radius: .35rem; background: rgba(61, 139, 255, .14); color: #2f6fd6; font-size: .82rem; }
+.dd-rep-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .6rem; }
+.dd-rep-stats > div { text-align: center; padding: .6rem .4rem; border: 1px solid rgba(61, 139, 255, .35); border-radius: .6rem; box-shadow: 0 0 10px rgba(61, 139, 255, .1); }
+.dd-rep-stats b { display: block; font-size: 1.5rem; line-height: 1.2; }
+.dd-rep-stats span { font-size: .78rem; color: var(--bs-secondary-color); }
+.dd-rep-table th { background: rgba(61, 139, 255, .1); font-size: .82rem; }
+[data-bs-theme='dark'] .dd-rep-chip { color: #9cc6ff; }
+.icon-btn.c-red.no-print { vertical-align: middle; }
+
+@media print {
+  /* while a user report is open, paper shows only the report */
+  html.has-print-modal body * { visibility: hidden !important; }
+  html.has-print-modal .dd-print-area, html.has-print-modal .dd-print-area * { visibility: visible !important; }
+  html.has-print-modal .dd-print-area { position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; max-height: none !important; overflow: visible !important;
+    border: 0 !important; box-shadow: none !important; background: #fff !important; color: #000 !important; }
+  html.has-print-modal .dd-backdrop { position: static !important; background: none !important; padding: 0 !important; backdrop-filter: none !important; display: block !important; }
+  html.has-print-modal .dd-modal-body { overflow: visible !important; padding: 0 !important; }
+  html.has-print-modal .dd-report * { color: #000 !important; }
+  html.has-print-modal .dd-rep-table th { background: #e8eefc !important; }
+  html.has-print-modal .dd-rep-table tr { break-inside: avoid; }
+  html.has-print-modal .dd-rep-table thead { display: table-header-group; }
+  @page { margin: 14mm; }
+}
+
+/* ======================================================================================================================
+   Animated icons on the summary cards: the tile floats gently, a soft halo pulses in its own colour, the card pops in, and the icon
+   spins up when the pointer is over the card. Every card starts at a slightly different moment so they never move in lockstep.
+   ====================================================================================================================== */
+.stat .stat-icon { position: relative; width: 3rem; height: 3rem; border-radius: .85rem; font-size: 1.5rem; margin-bottom: .75rem;
+  animation: dd-float 3.4s ease-in-out infinite, dd-halo-pulse 2.8s ease-in-out infinite; animation-delay: var(--sd, 0s), var(--sd, 0s); }
+.stat .stat-icon i { display: inline-block; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); animation: dd-icon-sway 4.2s ease-in-out infinite; animation-delay: var(--sd, 0s); }
+.stat:hover .stat-icon i { animation: dd-icon-spin .8s cubic-bezier(.3, 1.4, .5, 1); transform: scale(1.18); }
+.stat:hover .stat-icon { animation-play-state: paused, running; }
+.stat { animation: dd-card-pop .55s cubic-bezier(.2, .9, .3, 1.15) backwards; animation-delay: var(--sd, 0s); }
+.stat .stat-value { transition: transform .25s ease; }
+.stat:hover .stat-value { transform: translateY(-1px) scale(1.04); }
+/* different start moments by position */
+.row > :nth-child(1) .stat { --sd: 0s; } .row > :nth-child(2) .stat { --sd: .12s; } .row > :nth-child(3) .stat { --sd: .24s; } .row > :nth-child(4) .stat { --sd: .36s; }
+.row > :nth-child(2) .stat .stat-icon i, .row > :nth-child(4) .stat .stat-icon i { animation-direction: alternate-reverse; }
+@keyframes dd-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes dd-halo-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 34%, transparent); } 55% { box-shadow: 0 0 0 9px color-mix(in srgb, currentColor 0%, transparent); } }
+@keyframes dd-icon-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes dd-icon-spin { 0% { transform: rotate(0) scale(1); } 60% { transform: rotate(360deg) scale(1.3); } 100% { transform: rotate(360deg) scale(1.18); } }
+@keyframes dd-card-pop { from { opacity: 0; transform: translateY(10px) scale(.94); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .stat, .stat .stat-icon, .stat .stat-icon i { animation: none !important; } .stat:hover .stat-icon i { transform: none; } }
+@media print { .stat, .stat .stat-icon, .stat .stat-icon i { animation: none !important; } }
+
+/* ======================================================================================================================
+   Summary cards in the style of Learny's dashboard: tall, rounded, a coloured top edge, a tinted gradient, a big rounded icon tile,
+   a large number that counts up, a soft circle in the corner, and a lift with a coloured shadow on hover.
+   ====================================================================================================================== */
+.card.stat { --c1: #3d8bff; position: relative; overflow: hidden; min-height: 10.5rem; border-radius: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--c1) 22%, var(--bs-border-color)); border-top: 4px solid var(--c1);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c1) 9%, var(--bs-card-bg, #fff)) 0%, var(--bs-card-bg, #fff) 65%);
+  box-shadow: 0 8px 22px -12px color-mix(in srgb, var(--c1) 45%, transparent), 0 1px 3px rgba(20, 30, 60, .06);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.card.stat::after { content: ""; position: absolute; inset-inline-end: -2rem; bottom: -2rem; width: 7rem; height: 7rem; border-radius: 50%; background: color-mix(in srgb, var(--c1) 10%, transparent); pointer-events: none; }
+.card.stat:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--c1) 45%, var(--bs-border-color)); border-top-color: var(--c1);
+  box-shadow: 0 16px 30px -14px color-mix(in srgb, var(--c1) 55%, transparent), 0 4px 10px rgba(20, 30, 60, .08); }
+.card.stat .card-body { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: .9rem; padding: 1.3rem 1.25rem 1.2rem; }
+.card.stat .stat-icon { width: 3.2rem; height: 3.2rem; margin: 0; border-radius: 1rem; font-size: 1.55rem; color: var(--c1);
+  background: color-mix(in srgb, var(--c1) 15%, var(--bs-card-bg, #fff)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c1) 22%, transparent); }
+.card.stat .stat-value { font-size: 2.1rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.card.stat .stat-label { margin-top: .3rem; line-height: 1.35; color: var(--bs-secondary-color); font-size: .92rem; font-weight: 600; }
+/* the card takes its colour from its icon's colour class */
+.card.stat:has(.ft-blue) { --c1: #3d8bff; } .card.stat:has(.ft-green) { --c1: #22b07d; } .card.stat:has(.ft-orange) { --c1: #f08a24; } .card.stat:has(.ft-purple) { --c1: #7c5cf0; }
+.card.stat:has(.ft-red) { --c1: #e5484d; } .card.stat:has(.ft-gray) { --c1: #7b8794; } .card.stat:has(.ft-teal) { --c1: #14b8a6; } .card.stat:has(.ft-amber) { --c1: #d99a06; } .card.stat:has(.ft-pink) { --c1: #e0559c; }
+/* (the old tinted-icon colours are replaced by the card colour) */
+.card.stat .stat-icon.ft-blue, .card.stat .stat-icon.ft-green, .card.stat .stat-icon.ft-orange, .card.stat .stat-icon.ft-purple, .card.stat .stat-icon.ft-red,
+.card.stat .stat-icon.ft-gray, .card.stat .stat-icon.ft-teal, .card.stat .stat-icon.ft-amber, .card.stat .stat-icon.ft-pink { color: var(--c1); background: color-mix(in srgb, var(--c1) 15%, var(--bs-card-bg, #fff)); }
+[data-bs-theme='dark'] .card.stat { background: linear-gradient(180deg, color-mix(in srgb, var(--c1) 13%, #181d25) 0%, #181d25 65%); border-color: color-mix(in srgb, var(--c1) 30%, #2a313c); border-top-color: var(--c1);
+  box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--c1) 60%, transparent), 0 2px 8px rgba(0, 0, 0, .4); }
+[data-bs-theme='dark'] .card.stat .stat-icon { background: color-mix(in srgb, var(--c1) 22%, #181d25); }
+
+
+/* ---- the summary cards' borders glow a little in their own colour (stronger on hover) ---- */
+.card.stat { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c1) 28%, transparent), 0 0 14px color-mix(in srgb, var(--c1) 30%, transparent), 0 8px 22px -12px color-mix(in srgb, var(--c1) 45%, transparent); }
+.card.stat:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c1) 50%, transparent), 0 0 24px color-mix(in srgb, var(--c1) 50%, transparent), 0 16px 30px -14px color-mix(in srgb, var(--c1) 55%, transparent); }
+[data-bs-theme='dark'] .card.stat { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c1) 40%, transparent), 0 0 18px color-mix(in srgb, var(--c1) 40%, transparent), 0 8px 24px -12px color-mix(in srgb, var(--c1) 60%, transparent); }
+[data-bs-theme='dark'] .card.stat:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c1) 65%, transparent), 0 0 30px color-mix(in srgb, var(--c1) 60%, transparent), 0 16px 30px -14px color-mix(in srgb, var(--c1) 60%, transparent); }
+
+/* ---- the summary cards' borders move a little: the glow breathes, and a small light travels slowly around the edge ---- */
+@property --dd-ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes dd-edge-spin { to { --dd-ang: 360deg; } }
+@keyframes dd-glow-breathe {
+  0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c1) 26%, transparent), 0 0 10px color-mix(in srgb, var(--c1) 22%, transparent), 0 8px 22px -12px color-mix(in srgb, var(--c1) 45%, transparent); }
+  50%      { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c1) 46%, transparent), 0 0 22px color-mix(in srgb, var(--c1) 46%, transparent), 0 8px 22px -12px color-mix(in srgb, var(--c1) 45%, transparent); }
+}
+.card.stat { animation: dd-card-pop .55s cubic-bezier(.2, .9, .3, 1.15) backwards, dd-glow-breathe 4s ease-in-out infinite; animation-delay: var(--sd, 0s), calc(var(--sd, 0s) * 3); }
+.card.stat::before { content: ""; position: absolute; inset: 0; border-radius: calc(1.25rem - 1px); padding: 2px; pointer-events: none; z-index: 2;
+  background: conic-gradient(from var(--dd-ang), transparent 0%, transparent 72%, color-mix(in srgb, var(--c1) 55%, transparent) 86%, var(--c1) 93%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: dd-edge-spin 7s linear infinite; animation-delay: calc(var(--sd, 0s) * -10); }
+.card.stat:hover::before { animation-duration: 2.6s; }
+@media (prefers-reduced-motion: reduce) { .card.stat, .card.stat::before { animation: none !important; } }
+@media print { .card.stat, .card.stat::before { animation: none !important; } .card.stat::before { display: none; } }

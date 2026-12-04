@@ -174,5 +174,4 @@ public record CreateUserRequest(string Username, string Password, bool IsAdmin, 
 public record UpdateSettingsRequest(string? AllowedExtensions, long QuotaMb, string? FolderPath, int? GroupId = null,
                                     bool? IsActive = null, string? Email = null, string? FullName = null);
 public record GroupRequest(string Name);
-public record ResetPasswordRequest(string Password);
 public record FileDto(string Name, string Extension, long Size, DateTime Created);

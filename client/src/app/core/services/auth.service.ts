@@ -1,8 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { firstValueFrom, tap } from 'rxjs';
-import { API, AUTH_API_URL, DASHBOARD_URL } from '../config/api.config';
+import { firstValueFrom, tap, timeout } from 'rxjs';
+import { API, AUTH_API_URL, AUTH_LOGOUT_PATH, DASHBOARD_URL } from '../config/api.config';
 import { AccessInfo, LoginResponse, Self } from '../models';
 
 const TOKEN_KEY = 'dd_token';
@@ -118,7 +118,23 @@ export class AuthService {
     }
   }
 
-  logout(redirect = true) {
+  /**
+   * Signs out. `notify` (default) first tells the servers, best effort and never blocking the sign-out for more than a few seconds:
+   *  - DataDiode: POST /api/auth/logout (audit line),
+   *  - dashboard mode: POST {AUTH_API_URL}{AUTH_LOGOUT_PATH} with the cookie, which ends the dashboard session.
+   * The interceptor passes notify = false when the server already said 401 (there is no session left to end).
+   */
+  async logout(redirect = true, notify = true) {
+    if (notify && this.token()) {
+      const calls: Promise<unknown>[] = [
+        firstValueFrom(this.http.post(`${API}/auth/logout`, {}).pipe(timeout(4000))).catch(() => { /* already signed out or offline */ }),
+      ];
+      if (this.cookieSession() && AUTH_API_URL) {
+        calls.push(fetch(`${AUTH_API_URL}${AUTH_LOGOUT_PATH}`, { method: 'POST', credentials: 'include', signal: AbortSignal.timeout(4000) })
+          .catch(() => { /* the dashboard is not reachable: still sign out here */ }));
+      }
+      await Promise.all(calls);
+    }
     localStorage.removeItem(TOKEN_KEY);
     try { sessionStorage.removeItem(HOMEPAGE_SEEN_KEY); } catch { /* storage blocked */ }
     this.token.set(null);

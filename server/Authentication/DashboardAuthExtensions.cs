@@ -177,7 +177,7 @@ public static class DashboardAuthExtensions
             {
                 ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
                 ctx.Response.ContentType = "application/json";
-                await ctx.Response.WriteAsync("{\"message\":\"Missing request header.\"}");
+                await ctx.Response.WriteAsync("{\"message\":\"رأس الطلب مفقود.\"}");
                 return;
             }
             await next();
