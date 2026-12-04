@@ -81,3 +81,12 @@ C:\Users\Administrator\Downloads\DataDiode\server\obj\Debug\net8.0\Server.pdb
 C:\Users\Administrator\Downloads\DataDiode\server\obj\Debug\net8.0\Server.genruntimeconfig.cache
 C:\Users\Administrator\Downloads\DataDiode\server\obj\Debug\net8.0\ref\Server.dll
 C:\Users\Administrator\Downloads\DataDiode\server\obj\Debug\net8.0\Server.sourcelink.json
+C:\Users\Administrator\AppData\Local\Temp\claude\s\865893360108\scratchpad\build\appsettings.Development.json
+C:\Users\Administrator\AppData\Local\Temp\claude\s\865893360108\scratchpad\build\appsettings.json
+C:\Users\Administrator\AppData\Local\Temp\claude\s\865893360108\scratchpad\build\Database\Add_External_Auth.sql
+C:\Users\Administrator\AppData\Local\Temp\claude\s\865893360108\scratchpad\build\Server.staticwebassets.endpoints.json
+C:\Users\Administrator\AppData\Local\Temp\claude\s\865893360108\scratchpad\build\Server.exe
+C:\Users\Administrator\AppData\Local\Temp\claude\s\865893360108\scratchpad\build\Server.deps.json
+C:\Users\Administrator\AppData\Local\Temp\claude\s\865893360108\scratchpad\build\Server.runtimeconfig.json
+C:\Users\Administrator\AppData\Local\Temp\claude\s\865893360108\scratchpad\build\Server.dll
+C:\Users\Administrator\AppData\Local\Temp\claude\s\865893360108\scratchpad\build\Server.pdb

@@ -1,0 +1,194 @@
+<div class="page">
+  <div class="card">
+    <div class="card-head">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <h2>المستخدمون والأدوار</h2>
+      <span class="head-count">{{ users().length }} مستخدم</span>
+      <button class="btn sync head-sync" type="button" (click)="sync()" [disabled]="syncing()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" [class.spin]="syncing()"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"/><path d="M16 16h5v5"/></svg>
+        {{ syncing() ? 'جارٍ المزامنة…' : 'مزامنة' }}
+      </button>
+    </div>
+    <div class="card-body">
+    <div class="bar2">
+      <input class="input" placeholder="ابحث بالاسم أو البريد…" [(ngModel)]="search" name="q" (keyup.enter)="runSearch()" />
+      <button class="btn search" type="button" (click)="runSearch()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        بحث
+      </button>
+      <button class="btn refresh" type="button" (click)="refresh()" [disabled]="refreshing()" title="تحديث القائمة">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" [class.spin]="refreshing()" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+        تحديث
+      </button>
+      <mat-form-field class="mf filter" appearance="outline" subscriptSizing="dynamic">
+        <mat-label>التصفية</mat-label>
+        <mat-select [ngModel]="roleFilter()" (ngModelChange)="setRoleFilter($event)" name="roleFilter">
+          <mat-option value="all">كل المستخدمين</mat-option>
+          <mat-option value="none">بلا أدوار ({{ noRolesCount() }})</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="tw">
+      <table class="table">
+        <thead><tr><th>المستخدم</th><th>من اللوحة</th><th>الأدوار</th><th></th></tr></thead>
+        <tbody>
+          @for (u of pagedUsers(); track u.userId) {
+            <tr [class.noroles]="!u.roleIds.length">
+              <td><div class="strong">{{ u.fullName }}</div></td>
+              <td>@if (u.externalId) { <span class="chip primary">نعم</span> } @else { <span class="chip">لا</span> }</td>
+              <td>
+                <div class="chips">
+                  @for (r of rolesOf(u); track r.id) { <span class="chip role">{{ roleName(r) }}</span> }
+                  @empty { <span class="muted xs">بلا أدوار</span> }
+                </div>
+              </td>
+              <td class="act"><button class="btn btn-outline-success key-btn" type="button" (click)="openEdit(u)" title="إدارة الأدوار" aria-label="إدارة الأدوار"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8"/><path d="m16 7 3 3"/><path d="m14 9 2 2"/></svg></button></td>
+            </tr>
+          } @empty { <tr><td colspan="4" class="muted" style="text-align:center;padding:1.5rem">لا يوجد مستخدمون.</td></tr> }
+        </tbody>
+      </table>
+    </div>
+    </div>
+
+    <div class="pager">
+      <div class="pager-info">عرض {{ rangeFrom() }}–{{ rangeTo() }} من {{ filtered().length }}</div>
+      <div class="pager-nav">
+        <button class="pg" type="button" (click)="goTo(1)" [disabled]="currentPage() === 1" aria-label="الأولى">«</button>
+        <button class="pg" type="button" (click)="goTo(currentPage() - 1)" [disabled]="currentPage() === 1" aria-label="السابقة">‹</button>
+        @for (p of pageNumbers(); track p) {
+          <button class="pg" type="button" [class.on]="p === currentPage()" (click)="goTo(p)">{{ p }}</button>
+        }
+        <button class="pg" type="button" (click)="goTo(currentPage() + 1)" [disabled]="currentPage() === totalPages()" aria-label="التالية">›</button>
+        <button class="pg" type="button" (click)="goTo(totalPages())" [disabled]="currentPage() === totalPages()" aria-label="الأخيرة">»</button>
+      </div>
+      <label class="pager-size">
+        <span class="xs muted">لكل صفحة</span>
+        <mat-form-field class="mf sm" appearance="outline" subscriptSizing="dynamic">
+          <mat-select [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)" name="pageSize" aria-label="لكل صفحة">
+            @for (n of pageSizes; track n) { <mat-option [value]="n">{{ n }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+      </label>
+    </div>
+  </div>
+</div>
+
+@if (message(); as m) { <div class="toast" [class.error]="m.kind === 'error'" role="status">{{ m.text }}</div> }
+
+@if (editing(); as u) {
+  <div class="backdrop" (click)="closeEdit()">
+    <div class="dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="d-head">
+        <div class="avatar"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div class="d-title"><div class="d-sub">إدارة أدوار المستخدم</div><div class="strong">{{ u.fullName }}</div></div>
+        <span class="d-count">{{ u.roleIds.length }} أدوار</span>
+        <button class="x" type="button" (click)="closeEdit()" aria-label="إغلاق">×</button>
+      </div>
+
+      <div class="d-body">
+        <div class="sec-title"><h3>الأدوار المعيّنة</h3><span class="sec-hint">اضغط «حذف» لإزالة دور، أو «إضافة» لتعيين دور جديد.</span></div>
+        <table class="table">
+          <thead><tr><th class="n">#</th><th>الدور</th><th class="ic"></th></tr></thead>
+          <tbody>
+            @for (r of assigned(); track r.id; let i = $index) {
+              <tr>
+                <td class="n muted">{{ i + 1 }}</td>
+                <td><span class="dot"></span><span class="rname">{{ roleName(r) }}</span></td>
+                <td class="ic">
+                  <button class="act-btn danger" type="button" (click)="askRemove(r)" [disabled]="saving()" title="حذف الدور" aria-label="حذف الدور">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                    حذف
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              @if (!adding()) { <tr><td colspan="3" class="empty"><div class="empty-ico">🔒</div><div class="strong">لا توجد أدوار لهذا المستخدم</div><div class="muted">لن يستطيع دخول أي صفحة حتى تضيف له دورًا.</div></td></tr> }
+            }
+
+            @if (adding()) {
+              <tr class="add-row">
+                <td class="n muted">+</td>
+                <td>
+                  <mat-form-field class="mf full" appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>اختر الدور الذي تريد إضافته</mat-label>
+                    <mat-select [ngModel]="newRoleId()" (ngModelChange)="newRoleId.set($event)" name="newRole">
+                      @for (r of available(); track r.id) { <mat-option [value]="r.id">{{ roleName(r) }}</mat-option> }
+                    </mat-select>
+                  </mat-form-field>
+                </td>
+                <td class="ic">
+                  <div class="add-actions">
+                    <button class="act-btn ok" type="button" (click)="askSaveAdd()" [disabled]="saving() || newRoleId() === null" title="حفظ" aria-label="حفظ">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                      حفظ
+                    </button>
+                    <button class="act-btn" type="button" (click)="cancelAdd()" [disabled]="saving()">الغاء</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (dirty()) { <div class="unsaved">⚠ لديك تغييرات غير محفوظة.</div> }
+      </div>
+
+      <div class="d-foot">
+        <button class="btn" type="button" (click)="startAdd()" [disabled]="adding() || saving()">+ إضافة</button>
+        <button class="btn ghost" type="button" (click)="closeEdit()" [disabled]="saving()">إغلاق</button>
+      </div>
+
+      @if (confirm(); as c) {
+        <div class="confirm-back">
+          <div class="confirm" role="alertdialog" aria-modal="true">
+            <p>{{ c.text }}</p>
+            <div class="confirm-actions">
+              <button class="btn ghost" type="button" (click)="dismissConfirm()" [disabled]="saving()">الغاء</button>
+              <button class="btn" [class.danger]="c.danger" type="button" (click)="acceptConfirm()" [disabled]="saving()">{{ saving() ? 'جارٍ التنفيذ…' : c.yes }}</button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+@if (syncResult(); as r) {
+  <div class="backdrop" (click)="closeSyncResult()">
+    <div class="dialog result-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="d-head">
+        <div class="d-title"><div class="d-sub">المزامنة مع اللوحة</div><div class="strong">نتيجة المزامنة</div></div>
+        <button class="x" type="button" (click)="closeSyncResult()" aria-label="إغلاق">×</button>
+      </div>
+
+      <div class="d-body">
+        <div class="tiles">
+          <div class="tile ok"><div class="n">{{ r.added.length }}</div><div>مستخدم جديد</div></div>
+          <div class="tile info"><div class="n">{{ r.updated.length }}</div><div>تم تحديثه</div></div>
+          <div class="tile bad"><div class="n">{{ r.deactivated.length }}</div><div>تم تعطيله</div></div>
+        </div>
+
+        @if (!r.added.length && !r.updated.length && !r.deactivated.length) {
+          <div class="empty"><div class="empty-ico">✅</div><div class="strong">لا توجد تغييرات</div><div class="muted">كل المستخدمين متطابقون مع اللوحة.</div></div>
+        }
+
+        @if (r.deactivated.length) {
+          <div class="res-sec bad"><h4>تم تعطيلهم (غير موجودين في اللوحة)</h4>
+            <ul>@for (u of r.deactivated; track $index) { <li>{{ u.fullName }}</li> }</ul>
+          </div>
+        }
+        @if (r.added.length) {
+          <div class="res-sec ok"><h4>مستخدمون جدد (بلا أدوار بعد)</h4>
+            <ul>@for (u of r.added; track $index) { <li>{{ u.fullName }}</li> }</ul>
+          </div>
+        }
+        @if (r.updated.length) {
+          <div class="res-sec info"><h4>تم تحديث بياناتهم</h4>
+            <ul>@for (u of r.updated; track $index) { <li>{{ u.fullName }}</li> }</ul>
+          </div>
+        }
+      </div>
+
+      <div class="d-foot"><span></span><button class="btn" type="button" (click)="closeSyncResult()">إغلاق</button></div>
+    </div>
+  </div>
+}

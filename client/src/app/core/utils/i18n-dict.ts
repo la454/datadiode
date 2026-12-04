@@ -268,4 +268,5 @@ export const EN: Record<string, string> = {
   "لا يمكن إتمام هذا التغيير: يجب أن يبقى مستخدم واحد على الأقل قادرًا على تعيين الأدوار.": "This change cannot be made: at least one user must stay able to assign roles.",
   "ليست لديك صلاحية للوصول إلى هذا المورد.": "You do not have permission to access this resource.",
   "رأس الطلب مفقود.": "Missing request header.",
+  "تعذر حذف الملف: قد يكون مفتوحًا في برنامج آخر أو أن الخادم لا يملك صلاحية الحذف.": "The file could not be deleted: it may be open in another program, or the server may not have permission to delete it.",
 };

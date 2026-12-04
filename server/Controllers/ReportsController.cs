@@ -43,7 +43,7 @@ public class ReportsController(AppDb db, FileStore store, IAuditService audit, I
 
         var from = DateTime.UtcNow.Date.AddDays(-(Days - 1));
         var events = await db.AuditLogs.AsNoTracking()
-            .Where(a => a.CreatedAt >= from && (a.Action == AuditActions.Login || a.Action == AuditActions.LoginFailed || a.Action == AuditActions.FileDownloaded || a.Action == AuditActions.FileDeleted))
+            .Where(a => a.CreatedAt >= from && (a.Action != AuditActions.FileDeleted || a.Success) && (a.Action == AuditActions.Login || a.Action == AuditActions.LoginFailed || a.Action == AuditActions.FileDownloaded || a.Action == AuditActions.FileDeleted))
             .GroupBy(a => new { Day = a.CreatedAt.Date, a.Action })
             .Select(g => new { g.Key.Day, g.Key.Action, N = g.Count() })
             .ToListAsync();
@@ -101,7 +101,7 @@ public class ReportsController(AppDb db, FileStore store, IAuditService audit, I
         var mine = db.AuditLogs.AsNoTracking().Where(a => a.UserId == id);
         var total = await mine.CountAsync();
         var records = await mine.OrderByDescending(a => a.CreatedAt).ThenByDescending(a => a.AuditLogId).Take(Math.Clamp(take, 1, 2000)).ToListAsync();
-        var counts = await mine.GroupBy(a => a.Action).Select(g => new { Action = g.Key, N = g.Count() }).ToListAsync();
+        var counts = await mine.Where(a => a.Action != AuditActions.FileDeleted || a.Success).GroupBy(a => a.Action).Select(g => new { Action = g.Key, N = g.Count() }).ToListAsync();
         int C(string action) => counts.Where(c => c.Action == action).Select(c => c.N).FirstOrDefault();
         var first = await mine.MinAsync(a => (DateTime?)a.CreatedAt);
         var last = await mine.MaxAsync(a => (DateTime?)a.CreatedAt);
